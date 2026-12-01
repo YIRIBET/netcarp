@@ -21,7 +21,7 @@ const subcategories = {
 
 const services = [
   ["Acabados arquitectónicos", "Interiores y exteriores con control integral de detalle, materiales y acabados."],
-  ["Diseño, edificación y obra civil", "Planeación arquitectónica, construcción estructural y ejecución integral de proyectos."],
+  ["Diseño y obra civil", "Planeación arquitectónica, construcción estructural y ejecución integral de proyectos."],
   ["Infraestructura y vialidades", "Obras municipales, pavimentación, drenaje y redes."],
   ["Mantenimiento industrial", "Mantenimiento de cubiertas, HVAC, drenaje y sistemas eléctricos."]
 ];

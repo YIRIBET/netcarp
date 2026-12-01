@@ -19,6 +19,15 @@ const subcategories = {
   Construcción: ["Naves Industriales", "Pavimentación de Vialidades", "Infraestructura Municipal", "Parque Fotovoltaico"]
 };
 
+const projectFilters = [
+  { label: "Todo", value: "Todos" },
+  { label: "Construcción", value: "Construcción" },
+  { label: "Acabados", value: "Acabados" },
+  { label: "Remodelación", value: "Remodelación" },
+  { label: "Plantas industriales", value: "Plantas industriales" },
+  { label: "Cobertura nacional", value: "Cobertura Nacional" }
+];
+
 const services = [
   ["Construcción", "Obra civil e infraestructura, con control técnico en cada etapa.", getAsset("Elevadora-5.jpeg")],
   ["Acabados", "Soluciones de acabados arquitectónicos para espacios comerciales, corporativos y residenciales.", getAsset("SonoraGrill.jfif")],
@@ -362,7 +371,7 @@ function Projects() {
   }, [expandedImage]);
 
   const filteredProjects = projects.filter(project => {
-    const matchesDivision = division === "Todos" || project.division === division;
+    const matchesDivision = division === "Todos" || project.division === division || project.extraFilters?.includes(division);
     const matchesSubcategory = subcategory === "Todos" || project.subcategory === subcategory;
     return matchesDivision && matchesSubcategory;
   });
@@ -380,13 +389,13 @@ function Projects() {
         <div><h2>Trayectoria en México</h2></div>
       </div>
       <div className="filter-level-one" role="group" aria-label="División principal">
-        {["Todos", "Acabados", "Construcción", "Cobertura Nacional"].map(value => (
+        {projectFilters.map(({label, value}) => (
           <button
             key={value}
-            className={(value === "Cobertura Nacional" ? division === "Cobertura Nacional" : division === value) ? "active" : ""}
-            onClick={() => selectDivision(value === "Cobertura Nacional" ? "Cobertura Nacional" : value)}
+            className={division === value ? "active" : ""}
+            onClick={() => selectDivision(value)}
           >
-            {value}
+            {label}
           </button>
         ))}
       </div>

@@ -530,7 +530,7 @@ function Contact() {
       "Descripción:",
       data.get("description")
     ].join("\n"));
-    window.location.href = `mailto:compras.netcarp@gmail.com?subject=${subject}&body=${body}`;
+    window.location.href = `mailto:netcarp@netcarp.com.mx?subject=${subject}&body=${body}`;
   };
 
   return (
@@ -540,9 +540,9 @@ function Contact() {
           <p className="kicker">Nueva colaboración</p>
           <h2>Hablemos de<br />tu proyecto.</h2>
           <div className="contact-details">
-            <p><span>Dirección</span>Calle Amacuzac #20 Int. 5<br />Col. El Retoño, Iztapalapa, CDMX C.P. 09440</p>
+            <p><span>Direcciones</span><strong>CDMX</strong><br />Calle Amacuzac #20 Int. 5<br />Col. El Retoño, Iztapalapa, C.P. 09440<br /><br /><strong>Monterrey N.L.</strong><br />&nbsp;</p>
             <p><span>Teléfonos</span><a href="tel:+525583744001">55 8374 4001</a><br /><a href="https://wa.me/525514523328">55 1452 3328 · WhatsApp</a></p>
-            <p><span>Correos</span><a href="mailto:compras.netcarp@gmail.com">compras.netcarp@gmail.com</a><br /><a href="mailto:netcarp@icloud.com">netcarp@icloud.com</a></p>
+            <p><span>Correos</span><a href="mailto:netcarp@netcarp.com.mx">netcarp@netcarp.com.mx</a><br /><a href="mailto:netcarp@icloud.com">netcarp@icloud.com</a></p>
             <p><span>Horario</span>Lun–Vie 09:00–18:00<br />Sábado 09:00–13:00</p>
           </div>
         </div>
@@ -592,10 +592,10 @@ function FloatingContact() {
 
   const copyEmail = async () => {
     try {
-      await navigator.clipboard.writeText("compras.netcarp@gmail.com");
+      await navigator.clipboard.writeText("netcarp@netcarp.com.mx");
     } catch {
       const input = document.createElement("textarea");
-      input.value = "compras.netcarp@gmail.com";
+      input.value = "netcarp@netcarp.com.mx";
       document.body.appendChild(input);
       input.select();
       document.execCommand("copy");
@@ -621,7 +621,7 @@ function FloatingContact() {
     ].join("\n"));
     setSent(true);
     event.currentTarget.reset();
-    window.location.href = `mailto:compras.netcarp@gmail.com?subject=${subject}&body=${body}`;
+    window.location.href = `mailto:netcarp@netcarp.com.mx?subject=${subject}&body=${body}`;
   };
 
   return (
@@ -669,21 +669,39 @@ function FloatingContact() {
             {sent && <p className="quick-contact-confirmation" role="status">Solicitud preparada para enviar.</p>}
           </form>
           <div className="quick-contact-footer">
-            <a href="mailto:compras.netcarp@gmail.com">compras.netcarp@gmail.com</a>
+            <a href="mailto:netcarp@netcarp.com.mx">netcarp@netcarp.com.mx</a>
             <button type="button" onClick={copyEmail}>{copied ? "¡Copiado!" : "Copiar"}</button>
           </div>
         </aside>
       )}
-      <button
-        className={`floating-contact-button ${open ? "open" : ""}`}
-        type="button"
-        onClick={() => setOpen(value => !value)}
-        aria-expanded={open}
-        aria-label={open ? "Cerrar contacto por correo" : "Enviar correo"}
-      >
-        <span className="mail-icon" aria-hidden="true">✉</span>
-        <span className="floating-contact-label">Enviar correo</span>
-      </button>
+      <div className="floating-contact-dock" role="group" aria-label="Contacto NETCARP">
+        <a
+          className="contact-dock-action whatsapp-action"
+          href="https://wa.me/525514523328?text=Hola%20NETCARP,%20me%20gustar%C3%ADa%20solicitar%20informaci%C3%B3n%20sobre%20un%20proyecto."
+          target="_blank"
+          rel="noreferrer"
+          aria-label="Contactar a NETCARP por WhatsApp"
+        >
+          <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
+            <path d="M16 3.5a12.3 12.3 0 0 0-10.6 18.5L4 28l6.2-1.3A12.5 12.5 0 1 0 16 3.5Z" />
+            <path d="M11.2 10.1c-.4 0-.8.2-1 .6-.4.5-1.1 1.5-1.1 3.1s1.2 3.2 1.4 3.4c.2.3 2.4 3.8 5.9 5.1 2.9 1.1 3.5.9 4.1.8.6-.1 1.9-.8 2.2-1.6.3-.8.3-1.5.2-1.6-.1-.2-.4-.3-.8-.5l-2.5-1.2c-.3-.1-.6-.2-.8.2l-1 1.2c-.2.2-.4.3-.7.1a10 10 0 0 1-3-1.9 11 11 0 0 1-2-2.5c-.2-.4 0-.6.2-.8l.6-.8c.2-.2.3-.4.4-.7.1-.2 0-.5 0-.7l-1.1-2.6c-.3-.7-.6-.7-.9-.7Z" />
+          </svg>
+          <span className="contact-dock-label">WhatsApp</span>
+        </a>
+        <button
+          className={`contact-dock-action email-action ${open ? "open" : ""}`}
+          type="button"
+          onClick={() => setOpen(value => !value)}
+          aria-expanded={open}
+          aria-label={open ? "Cerrar contacto por correo" : "Abrir contacto por correo"}
+        >
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect x="3" y="5" width="18" height="14" rx="1" />
+            <path d="m4 7 8 6 8-6" />
+          </svg>
+          <span className="contact-dock-label">Correo</span>
+        </button>
+      </div>
     </div>
   );
 }

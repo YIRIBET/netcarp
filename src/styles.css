@@ -171,11 +171,13 @@ footer p,.socials a,.back-top { font-family:"IBM Plex Mono",monospace; font-size
 .socials { display:flex; gap:22px; }
 .back-top { color:var(--lime); }
 .floating-contact { position:fixed; z-index:90; right:24px; bottom:24px; display:flex; flex-direction:column; align-items:flex-end; gap:10px; }
-.floating-contact-button { width:56px; height:56px; display:flex; align-items:center; justify-content:center; border:1px solid var(--lime-dark); border-radius:50%; padding:0; background:var(--lime); color:var(--charcoal); box-shadow:0 8px 24px rgba(28,28,25,.16); cursor:pointer; transition:background .2s ease,border-color .2s ease,transform .2s ease; }
-.floating-contact-button:hover { background:#D0DE18; transform:translateY(-2px); }
-.floating-contact-button.open { border-color:var(--charcoal); background:var(--lime); }
-.mail-icon { display:flex; align-items:center; justify-content:center; color:var(--charcoal); font-size:20px; line-height:1; transform:scaleX(1.08); }
-.floating-contact-label { display:none; }
+.floating-contact-dock { display:flex; flex-direction:column; align-items:center; gap:8px; }
+.contact-dock-action { position:relative; min-width:54px; min-height:52px; display:flex; align-items:center; justify-content:center; gap:0; border:0; padding:0 11px; background:transparent; color:#F7F7F5; cursor:pointer; font-size:12px; font-weight:600; transition:color .2s ease,background-color .2s ease; }
+.contact-dock-action:hover,.contact-dock-action:focus-visible { color:var(--lime); }
+.contact-dock-action:focus-visible { outline:2px solid var(--lime); outline-offset:-3px; }
+.contact-dock-action svg { width:40px; height:40px; flex:0 0 auto; border-radius:50%; padding:10px; background:var(--lime); color:var(--charcoal); stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
+.contact-dock-action.whatsapp-action svg path:last-child { fill:currentColor; stroke:none; }
+.contact-dock-label { display:none; }
 .quick-contact-panel { --ink:#1F201D; --concrete:#666862; --line:#D9D9D3; width:460px; border:1px solid #D9D9D3; border-radius:2px; background:white; box-shadow:0 18px 50px rgba(28,28,25,.18); overflow:hidden; animation:quickContactIn .22s ease both; }
 @keyframes quickContactIn { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
 .quick-contact-header { min-height:70px; display:flex; align-items:center; justify-content:space-between; padding:12px 14px; background:#262622; color:white; }
@@ -229,9 +231,6 @@ footer p,.socials a,.back-top { font-family:"IBM Plex Mono",monospace; font-size
 }
 @media (max-width: 760px) {
   .floating-contact { right:12px; bottom:12px; }
-  .floating-contact-button { width:56px; height:56px; }
-  .mail-icon { font-size:26px; font-weight:700; }
-  .floating-contact-label { display:none; }
   .quick-contact-panel { width:min(460px,calc(100vw - 24px)); }
   .quick-contact-form { grid-template-columns:1fr; }
   .quick-contact-form label:nth-child(5),.quick-contact-form label:nth-child(6),.quick-contact-submit,.quick-contact-confirmation { grid-column:1; }
@@ -283,6 +282,10 @@ footer p,.socials a,.back-top { font-family:"IBM Plex Mono",monospace; font-size
   .drawer-gallery::-webkit-scrollbar { display:none; }
   .gallery-expand { flex:0 0 calc(100% - 24px); min-width:calc(100% - 24px); height:280px; scroll-snap-align:start; }
   .drawer-main.expand-button { height:48vh; min-height:320px; }
+}
+@media (max-width: 640px) {
+  .contact-dock-action { min-width:50px; min-height:50px; gap:0; padding:0 9px; }
+  .contact-dock-label { display:none; }
 }
 @media (max-width: 540px) {
   .services-head h2 { font-size:clamp(36px,10vw,46px); }

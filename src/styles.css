@@ -10,7 +10,7 @@ button,input,select,textarea { font:inherit; }
 img { display:block; width:100%; }
 .navbar { position:fixed; z-index:50; top:0; left:0; right:0; height:78px; display:grid; grid-template-columns:220px 1fr 220px; align-items:center; padding:0 3.5vw; background:transparent; border-bottom:1px solid transparent; color:var(--ink); transition:background .3s ease,border-color .3s ease; }
 .navbar.scrolled { background:rgba(28,28,25,.97); border-bottom-color:var(--line); }
-.brand img { width:170px; height:48px; object-fit:contain; object-position:left; }
+.brand img { width:200px; height:56px; object-fit:contain; object-position:left; }
 .nav-links { display:flex; justify-content:center; gap:36px; }
 .nav-links a { font-size:13px; font-weight:600; }
 .nav-links a:hover { color:#909f00; }
@@ -221,7 +221,7 @@ footer p,.socials a,.back-top { font-family:"IBM Plex Mono",monospace; font-size
 .lightbox img { max-width:100%; max-height:calc(100vh - 100px); width:auto; height:auto; object-fit:contain; }
 .lightbox-close { position:absolute; z-index:1; top:20px; right:20px; width:44px; height:44px; border:1px solid rgba(255,255,255,.45); background:transparent; color:white; font-size:24px; cursor:pointer; }
 @media (max-width: 1000px) {
-  .navbar { grid-template-columns:180px 1fr 180px; }
+  .navbar { grid-template-columns:210px 1fr 180px; }
   .nav-links { gap:18px; }
   .services-grid { grid-template-columns:repeat(3,1fr); }
   .project-grid { grid-template-columns:repeat(2,1fr); }
@@ -235,7 +235,7 @@ footer p,.socials a,.back-top { font-family:"IBM Plex Mono",monospace; font-size
   .quick-contact-form { grid-template-columns:1fr; }
   .quick-contact-form label:nth-child(5),.quick-contact-form label:nth-child(6),.quick-contact-submit,.quick-contact-confirmation { grid-column:1; }
   .navbar { height:68px; grid-template-columns:1fr auto; padding:0 20px; }
-  .brand img { width:140px; height:44px; }
+  .brand img { width:160px; height:48px; }
   .nav-links { display:none; position:absolute; left:0; right:0; top:68px; height:calc(100vh - 68px); background:var(--charcoal); color:var(--ink); flex-direction:column; justify-content:flex-start; padding:50px 20px; }
   .nav-links.open { display:flex; }
   .nav-links a { font-size:24px; }

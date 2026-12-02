@@ -1,5 +1,7 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { getAsset, projects } from "./data/projects.js";
+
+const brandLogo = getAsset("Netcarp-logo.png");
 
 const heroSlides = [
   {
@@ -13,6 +15,113 @@ const heroSlides = [
     text: "Planta, obra civil y sistemas especializados para proyectos de alto impacto."
   }
 ];
+
+function BrandPreloader() {
+  const [visible, setVisible] = useState(true);
+  const [mounted, setMounted] = useState(true);
+
+  useEffect(() => {
+    let pageLoaded = document.readyState === "complete";
+    let criticalImagesReady = false;
+    let finished = false;
+    let active = true;
+    let timeout;
+    let removalTimer;
+
+    const finish = () => {
+      if (!active || finished) return;
+      finished = true;
+      window.clearTimeout(timeout);
+      setVisible(false);
+      removalTimer = window.setTimeout(() => setMounted(false), 400);
+    };
+
+    const checkReady = () => {
+      if (pageLoaded && criticalImagesReady) finish();
+    };
+
+    const handlePageLoad = () => {
+      pageLoaded = true;
+      checkReady();
+    };
+
+    window.addEventListener("load", handlePageLoad, { once: true });
+    const criticalImages = heroSlides.map(({ image }) => {
+      const preloadedImage = new Image();
+      return new Promise(resolve => {
+        let settled = false;
+        const settle = () => {
+          if (settled) return;
+          settled = true;
+          resolve();
+        };
+        preloadedImage.onload = settle;
+        preloadedImage.onerror = settle;
+        preloadedImage.src = image;
+        if (preloadedImage.complete) settle();
+      });
+    });
+
+    Promise.all(criticalImages).then(() => {
+      criticalImagesReady = true;
+      checkReady();
+    });
+
+    if (pageLoaded) checkReady();
+    timeout = window.setTimeout(finish, 2100);
+
+    return () => {
+      active = false;
+      window.clearTimeout(timeout);
+      window.clearTimeout(removalTimer);
+      window.removeEventListener("load", handlePageLoad);
+    };
+  }, []);
+
+  if (!mounted) return null;
+  return (
+    <div className={`brand-preloader ${visible ? "" : "is-exiting"}`} aria-hidden={!visible}>
+      <div className="brand-preloader-content">
+        <img src={brandLogo} alt="NETCARP" />
+        <span>CONSTRUCCIÓN</span>
+        <div className="preloader-track" aria-hidden="true"><div /></div>
+      </div>
+    </div>
+  );
+}
+
+function SmartImage({ src, alt, className = "", imageClassName = "", loading = "lazy" }) {
+  const [imageState, setImageState] = useState({ src: null, status: "loading" });
+  const isLoaded = imageState.src === src && imageState.status === "loaded";
+  const hasError = !src || (imageState.src === src && imageState.status === "error");
+  const imageClasses = `smart-image-content ${imageClassName} ${isLoaded ? "is-loaded" : ""}`;
+
+  return (
+    <div className={`smart-image ${className} ${hasError ? "has-error" : ""}`} aria-busy={!isLoaded && !hasError}>
+      {!isLoaded && !hasError && (
+        <span className="smart-image-placeholder" aria-hidden="true">
+          <img src={brandLogo} alt="" />
+        </span>
+      )}
+      {hasError ? (
+        <span className="smart-image-fallback" role="img" aria-label={`${alt || "Imagen"}: Imagen de obra`}>
+          <img src={brandLogo} alt="" />
+          <span>Imagen de obra</span>
+        </span>
+      ) : (
+        <img
+          key={src}
+          className={imageClasses}
+          src={src}
+          alt={alt}
+          loading={loading}
+          onLoad={() => setImageState({ src, status: "loaded" })}
+          onError={() => setImageState({ src, status: "error" })}
+        />
+      )}
+    </div>
+  );
+}
 
 const subcategories = {
   Acabados: ["Comercial", "Hotelería", "Corporativo", "Residencial", "Educación", "Museografía", "Salud", "Restaurantes"],
@@ -107,8 +216,8 @@ function About() {
           <div><strong>Nacional</strong><span>Cobertura</span></div>
         </div>
         <div className="people-grid">
-          <figure><img src={getAsset("equipoNetcarp.jfif")} alt="Equipo NETCARP" loading="lazy" /><figcaption>Operación real en campo</figcaption></figure>
-          <figure><img src={getAsset("EquipoSeguridad.jpeg")} alt="Equipo de seguridad NETCARP" loading="lazy" /><figcaption> Equipo de seguridad</figcaption></figure>
+          <figure><SmartImage src={getAsset("equipoNetcarp.jfif")} alt="Equipo NETCARP" /><figcaption>Operación real en campo</figcaption></figure>
+          <figure><SmartImage src={getAsset("EquipoSeguridad.jpeg")} alt="Equipo de seguridad NETCARP" /><figcaption> Equipo de seguridad</figcaption></figure>
         </div>
       </section>
       <section className="principles">
@@ -168,7 +277,7 @@ function ProjectDrawer({ project, onClose, onExpand }) {
           <button className="drawer-close" aria-label="Cerrar" onClick={onClose}>×</button>
         </div>
         <button className="drawer-main expand-button" type="button" onClick={() => onExpand(project.main, project.title)} aria-label={`Expandir ${project.title}`}>
-          <img src={project.main} alt={project.title} />
+          <SmartImage src={project.main} alt={project.title} loading="eager" />
           <span>Ampliar imagen ↗</span>
         </button>
         <div className="drawer-info">
@@ -187,7 +296,7 @@ function ProjectDrawer({ project, onClose, onExpand }) {
               onClick={() => onExpand(image, `${project.title} — vista ${index + 1}`)}
               aria-label={`Expandir ${project.title}, vista ${index + 1}`}
             >
-              <img src={image} alt={`${project.title} — vista ${index + 1}`} loading="lazy" />
+              <SmartImage src={image} alt={`${project.title} — vista ${index + 1}`} />
               <span>Ampliar ↗</span>
             </button>
           ))}
@@ -231,6 +340,17 @@ const coverageStates = {
   ]
 };
 
+const unworkedStates = [
+  { name: "Baja California Norte", mapName: "Baja California" },
+  { name: "Colima", mapName: "Colima" },
+  { name: "Durango", mapName: "Durango" },
+  { name: "Chihuahua", mapName: "Chihuahua" },
+  { name: "Tlaxcala", mapName: "Tlaxcala" },
+  { name: "Tamaulipas", mapName: "Tamaulipas" },
+  { name: "Michoacán", mapName: "Michoacán" },
+  { name: "Campeche", mapName: "Campeche" }
+];
+
 const mexicoStates = [
   { id: "Baja California", name: "Baja California", points: "38,48 118,34 125,85 93,104 51,91" },
   { id: "Baja California Sur", name: "Baja California Sur", points: "112,145 142,130 154,190 137,246 116,226 105,180" },
@@ -269,6 +389,8 @@ const mexicoStates = [
 function NationalCoverageMap({ selectedState, onSelectState, onOpenProject }) {
   const activeStateNames = Object.keys(coverageStates);
   const activeState = selectedState ? coverageStates[selectedState] : null;
+  const unworkedStateNames = unworkedStates.map(state => state.name);
+  const selectedUnworkedState = unworkedStateNames.includes(selectedState);
 
   return (
     <div className="coverage-layout" key="coverage-map">
@@ -276,36 +398,36 @@ function NationalCoverageMap({ selectedState, onSelectState, onOpenProject }) {
         <svg className="mexico-map" viewBox="0 0 660 500" role="img" aria-label="Mapa de cobertura de NETCARP en México">
           {mexicoStates.map(state => {
             const active = activeStateNames.includes(state.name);
-            const selected = selectedState === state.name;
+            const unworked = unworkedStates.find(item => item.mapName === state.name);
+            const selected = selectedState === state.name ||
+              (unworked && selectedState === unworked.name);
             return (
               <polygon
                 key={state.id}
                 points={state.points}
-                className={`mexico-state ${active ? "active" : ""} ${selected ? "selected" : ""}`}
-                onMouseEnter={active ? () => onSelectState(state.name) : undefined}
-                onClick={active ? () => onSelectState(state.name) : undefined}
-                role={active ? "button" : undefined}
-                tabIndex={active ? 0 : undefined}
-                onKeyDown={active ? event => {
-                  if (event.key === "Enter" || event.key === " ") onSelectState(state.name);
+                className={`mexico-state ${unworked ? "unworked" : "black"} ${selected ? "selected" : ""}`}
+                onClick={!unworked ? () => onSelectState(state.name) : undefined}
+                role={!unworked ? "button" : undefined}
+                tabIndex={!unworked ? 0 : undefined}
+                onKeyDown={!unworked ? event => {
+                  if (event.key === "Enter" || event.key === " ") {
+                    onSelectState(state.name);
+                  }
                 } : undefined}
               >
-                <title>{state.name}{active ? " — Presencia NETCARP" : ""}</title>
+                <title>{unworked ? unworked.name : state.name}{active ? " — Presencia NETCARP" : unworked ? " — Sin registros de trabajo" : " — Próximamente"}</title>
               </polygon>
             );
           })}
-          {activeStateNames.map(name => {
-            const labelPositions = {
-              "Ciudad de México": [418, 350],
-              "Estado de México": [392, 332],
-              "Nuevo León": [382, 204],
-              "Jalisco": [296, 300],
-              "San Luis Potosí": [366, 260],
-              "Aguascalientes": [304, 268]
-            };
-            const [x, y] = labelPositions[name];
+          {mexicoStates.filter(state => !unworkedStates.some(item => item.mapName === state.name)).map(state => {
+            const coordinates = state.points.split(" ").map(point => {
+              const [x, y] = point.split(",").map(Number);
+              return { x, y };
+            });
+            const x = coordinates.reduce((sum, point) => sum + point.x, 0) / coordinates.length;
+            const y = coordinates.reduce((sum, point) => sum + point.y, 0) / coordinates.length;
             return (
-              <g key={name} className="state-marker" transform={`translate(${x} ${y})`} onClick={() => onSelectState(name)}>
+              <g key={state.name} className="state-marker" transform={`translate(${x} ${y})`} onClick={() => onSelectState(state.name)}>
                 <circle r="5" />
                 <circle r="10" className="marker-ring" />
               </g>
@@ -326,6 +448,13 @@ function NationalCoverageMap({ selectedState, onSelectState, onOpenProject }) {
                 </button>
               ))}
             </div>
+          </>
+        ) : selectedUnworkedState ? (
+          <>
+            <span className="coverage-kicker">Cobertura / Estado sin registros</span>
+            <h3>{selectedState}</h3>
+            <p>NETCARP no cuenta con proyectos registrados en esta entidad.</p>
+            <button className="coverage-back" type="button" onClick={() => onSelectState(null)}>Ver cobertura completa</button>
           </>
         ) : (
           <>
@@ -432,7 +561,7 @@ function Projects() {
               }}
             >
               <div className="project-image">
-                <img src={project.main} alt={project.title} loading={index < 3 ? "eager" : "lazy"} />
+                <SmartImage src={project.main} alt={project.title} loading={index < 3 ? "eager" : "lazy"} />
               </div>
               <div className="project-meta">
                 <h3>{project.title}</h3>
@@ -458,7 +587,7 @@ function Projects() {
           }}
         >
           <button className="lightbox-close" type="button" aria-label="Cerrar imagen" onClick={() => setExpandedImage(null)}>×</button>
-          <img src={expandedImage.src} alt={expandedImage.alt} />
+          <SmartImage className="smart-image-lightbox" src={expandedImage.src} alt={expandedImage.alt} loading="eager" />
         </div>
       )}
     </section>
@@ -709,6 +838,7 @@ function FloatingContact() {
 export default function App() {
   return (
     <>
+      <BrandPreloader />
       <Navbar />
       <main>
         <Hero />

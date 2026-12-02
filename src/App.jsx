@@ -483,7 +483,10 @@ const commercialRelations = [
   { name: "BayWa r.e.", sub: "", style: "baywa", image: "marcas/BayWa.png" },
   { name: "SORTEO TEC", sub: "", style: "sorteo", image: "marcas/sorteoTec.png" },
   { name: "SIESA", sub: "", style: "siesa", image: "marcas/osiesa .png" },
-  { name: "FIBRA HOTEL", sub: "MX", style: "fibra", image: "marcas/fibraHotel.png" }
+  { name: "FIBRA HOTEL", sub: "MX", style: "fibra", image: "marcas/fibraHotel.png" },
+  { name: "FEMSA", style: "femsa", image: "marcas/femsa.png" },
+  { name: "Marriott", style: "marriott", image: "marcas/marriot.png" },
+  { name: "Hilton", style: "hilton", image: "marcas/Hilton.png" }
 ];
 
 function CommercialRelations() {
@@ -575,9 +578,9 @@ function Footer() {
       <div className="socials">
         <a href="#" aria-label="Facebook">Facebook</a>
         <a href="#" aria-label="Instagram">Instagram</a>
-        <a href="#" aria-label="TikTok">TikTok</a>
       </div>
       <a className="back-top" href="#top">Volver arriba ↑</a>
+      <p className="copyright">© 2026. Todos los derechos reservados.</p>
     </footer>
   );
 }

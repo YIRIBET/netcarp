@@ -645,6 +645,38 @@ function CommercialRelations() {
 }
 
 function Contact() {
+  const officeLocations = [
+    {
+      name: "CDMX",
+      address: "Calle Amacuzac #20 Int. 5, Col. El Retoño, Iztapalapa, C.P. 09440",
+      query: "Calle Amacuzac 20 Int. 5, El Retono, Iztapalapa, CDMX"
+    },
+    {
+      name: "Monterrey",
+      address: "Av. Manuel Gómez Morín 350 Int. PB6A-11, Col. Valle del Campestre, San Pedro Garza García, Nuevo León, C.P. 66265",
+      query: "Av. Manuel Gomez Morin 350 Int. PB6A-11, Valle del Campestre, San Pedro Garza Garcia, Nuevo Leon"
+    }
+  ];
+  const [selectedLocation, setSelectedLocation] = useState(officeLocations[0]);
+  const [copiedEmail, setCopiedEmail] = useState("");
+
+  const copyEmail = async email => {
+    try {
+      await navigator.clipboard.writeText(email);
+    } catch {
+      const input = document.createElement("textarea");
+      input.value = email;
+      input.style.position = "fixed";
+      input.style.opacity = "0";
+      document.body.appendChild(input);
+      input.select();
+      document.execCommand("copy");
+      input.remove();
+    }
+    setCopiedEmail(email);
+    window.setTimeout(() => setCopiedEmail(current => current === email ? "" : current), 1800);
+  };
+
   const submitQuote = event => {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
@@ -668,32 +700,86 @@ function Contact() {
         <div className="contact-copy">
           <p className="kicker">Nueva colaboración</p>
           <h2>Hablemos de<br />tu proyecto.</h2>
-          <div className="contact-details">
-            <p><span>Direcciones</span><strong>CDMX</strong><br />Calle Amacuzac #20 Int. 5<br />Col. El Retoño, Iztapalapa, C.P. 09440<br /><br /><strong>Monterrey N.L.</strong><br />&nbsp;</p>
-            <p><span>Teléfonos</span><a href="tel:+525583744001">55 8374 4001</a><br /><a href="https://wa.me/525514523328">55 1452 3328 · WhatsApp</a></p>
-            <p><span>Correos</span><a href="mailto:netcarp@netcarp.com.mx">netcarp@netcarp.com.mx</a><br /><a href="mailto:netcarp@icloud.com">netcarp@icloud.com</a></p>
-            <p><span>Horario</span>Lun–Vie 09:00–18:00<br />Sábado 09:00–13:00</p>
+          <div className="office-cards">
+            <article className="office-card">
+              <div className="office-card-head">
+                <strong>CDMX</strong>
+              </div>
+              <p>Calle Amacuzac #20 Int. 5<br />Col. El Retoño, Iztapalapa<br />C.P. 09440</p>
+              <button type="button" className="location-link" onClick={() => setSelectedLocation(officeLocations[0])}>Ver ubicación <span>→</span></button>
+            </article>
+            <article className="office-card">
+              <div className="office-card-head">
+                <strong>Monterrey, N.L.</strong>
+              </div>
+              <p>Av. Manuel Gómez Morín 350 Int. PB6A-11<br />Col. Valle del Campestre<br />San Pedro Garza García, C.P. 66265</p>
+              <button type="button" className="location-link" onClick={() => setSelectedLocation(officeLocations[1])}>Ver ubicación <span>→</span></button>
+            </article>
+          </div>
+          <div className="contact-details-structured">
+            <div className="contact-detail-block">
+              <span>Teléfonos</span>
+              <a href="tel:+525583744001">55 8374 4001</a>
+              <a href="https://wa.me/525514523328" target="_blank" rel="noreferrer">55 1452 3328 · WhatsApp</a>
+            </div>
+            <div className="contact-detail-block">
+              <span>Correos</span>
+              {["netcarp@netcarp.com.mx", "netcarp@icloud.com"].map(email => (
+                <div className="copy-email" key={email}>
+                  <a href={`mailto:${email}`}>{email}</a>
+                  <button type="button" onClick={() => copyEmail(email)} aria-label={`Copiar ${email}`}>
+                    {copiedEmail === email ? "Copiado" : "Copiar"}
+                  </button>
+                </div>
+              ))}
+            </div>
+            <div className="contact-detail-block">
+              <span>Horario</span>
+              <p>Lun–Vie 09:00–18:00<br />Sábado 09:00–13:00</p>
+            </div>
           </div>
         </div>
-        <form className="quote-form" onSubmit={submitQuote}>
-          <label>Nombre<input name="name" required /></label>
-          <label>Empresa<input name="company" /></label>
-          <label>Teléfono<input name="phone" type="tel" required /></label>
-          <label>Correo<input name="email" type="email" required /></label>
-          <label>Tipo de proyecto
-            <select name="type" required>
-              <option value="">Seleccionar</option>
-              <option>Acabados</option>
-              <option>Construcción</option>
-              <option>Mantenimiento</option>
-            </select>
-          </label>
-          <label className="full">Descripción<textarea name="description" rows="4" required /></label>
-          <button className="primary-button full" type="submit">Enviar solicitud <span>↗</span></button>
-        </form>
-      </div>
-      <div className="map">
-        <iframe title="Mapa NETCARP" loading="lazy" referrerPolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=Calle+Amacuzac+20+Int+5,+El+Retono,+Iztapalapa,+CDMX&z=16&output=embed" />
+        <div className="contact-right">
+          <form className="quote-form" onSubmit={submitQuote}>
+            <label>Nombre<input name="name" required /></label>
+            <label>Empresa<input name="company" /></label>
+            <label>Teléfono<input name="phone" type="tel" required /></label>
+            <label>Correo<input name="email" type="email" required /></label>
+            <label>Tipo de proyecto
+              <select name="type" required>
+                <option value="">Seleccionar</option>
+                <option>Acabados</option>
+                <option>Construcción</option>
+                <option>Mantenimiento</option>
+              </select>
+            </label>
+            <label className="full">Descripción<textarea name="description" rows="4" required /></label>
+            <button className="primary-button full" type="submit">Enviar solicitud <span>↗</span></button>
+          </form>
+          <div className="map contact-map">
+            
+            <iframe
+              key={selectedLocation.name}
+              title={`Mapa NETCARP - ${selectedLocation.name}`}
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+              src={`https://www.google.com/maps?q=${encodeURIComponent(selectedLocation.query)}&z=16&output=embed`}
+            />
+          </div>
+          <div className="map-location-bar" aria-label="Seleccionar ubicación">
+              {officeLocations.map(location => (
+                <button
+                  type="button"
+                  key={location.name}
+                  className={selectedLocation.name === location.name ? "active" : ""}
+                  onClick={() => setSelectedLocation(location)}
+                >
+                  {location.name}
+                </button>
+              ))}
+              <span>{selectedLocation.address}</span>
+            </div>
+        </div>
       </div>
     </section>
   );

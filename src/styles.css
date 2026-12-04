@@ -326,6 +326,7 @@ footer p,.socials a,.back-top { font-family:"IBM Plex Mono",monospace; font-size
   .quote-form { grid-template-columns:1fr; }
   .quote-form .full { grid-column:1; }
   .map { height:250px; margin-top:0; }
+  .contact-map { margin-top:32px; }
   .map-location-bar { flex-wrap:nowrap; }
   .map-location-bar span { display:none; }
   footer { grid-template-columns:1fr 1fr; padding:40px 20px; }

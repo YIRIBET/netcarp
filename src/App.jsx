@@ -221,7 +221,7 @@ function About() {
         </div>
       </section>
       <section className="principles">
-        <div><span>Misión</span><p>Ofrecer servicios de construcción de alta calidad  que  cumplan  con  las  necesidades  y expectativas de nuestros clientes incorporando estrategias y procesos y de prevención en un entorno de trabajo seguros que prioice la seguridad, la salud y la integridad física de nuestro personal .</p></div>
+        <div><span>Misión</span><p>Ofrecer servicios de construcción de alta calidad que cumplan con las necesidades y expectativas de nuestros clientes, incorporando estrategias y procesos de prevención en un entorno de trabajo seguro que priorice la seguridad, salud e integridad física de nuestro personal.</p></div>
         <div><span>Visión</span><p>Ser una empresa en expansión, productiva y rentable, con compromiso de calidad y servicio, cuidando a nuestro capital humano y utilizando materia prima ecológica y sostenible.</p></div>
       </section>
     </>
@@ -231,7 +231,7 @@ function About() {
 function Services() {
   return (
     <section className="services section" id="servicios">
-      <div className="services-head"><h2>Ejecución en obra.</h2></div>
+      <div className="services-head"><h2>Ingresar a cada partida</h2></div>
       <div className="services-grid">
         {services.map(([title, description, image]) => (
           <article key={title}>
@@ -735,7 +735,7 @@ function Contact() {
             </div>
             <div className="contact-detail-block">
               <span>Horario</span>
-              <p>Lun–Vie 09:00–18:00<br />Sábado 09:00–13:00</p>
+              <p>Lun–Vie 09:00–18:00</p>
             </div>
           </div>
         </div>

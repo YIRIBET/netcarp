@@ -363,6 +363,9 @@ const coverageStates = {
     { title: "Parque Fotovoltaico Los Cuervos", detail: "Construcción · Energía e infraestructura", project: "Parque Fotovoltaico Los Cuervos" },
     { title: "Subestación de potencia y subestación elevadora", detail: "Infraestructura eléctrica", project: "Parque Fotovoltaico Los Cuervos" }
   ],
+  "Coahuila": [
+    { title: "Parque Industrial Piedras Negras", detail: "Plantas industriales · Piedras Negras", project: "Parque Industrial Piedras Negras" }
+  ],
   "Baja California Sur": [
     { title: "Fiesta Americana Los Cabos", detail: "Proyecto registrado" }
   ],
@@ -399,6 +402,12 @@ const coverageStates = {
   ],
   "Tabasco": [
     { title: "Casino Bingo", detail: "Proyecto registrado" }
+  ],
+  "Yucatán": [
+    { title: "Casino Life Mérida", detail: "Acabados · Comercial" }
+  ],
+  "Quintana Roo": [
+    { title: "Hotel Condesa Cancún", detail: "Hotelería · Cancún" }
   ],
   "Morelos": [
     { title: "Residencial Burgos", detail: "Proyecto registrado" },

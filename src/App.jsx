@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import mexicoMap from "@svg-maps/mexico";
 import { getAsset, projects } from "./data/projects.js";
 
 const brandLogo = getAsset("Netcarp-logo.png");
@@ -125,26 +126,17 @@ function SmartImage({ src, alt, className = "", imageClassName = "", loading = "
 
 const subcategories = {
   Acabados: ["Comercial", "Hotelería", "Corporativo", "Residencial", "Educación", "Museografía", "Salud", "Restaurantes"],
-  Construcción: ["Naves Industriales", "Pavimentación de Vialidades", "Infraestructura Municipal", "Parque Fotovoltaico"]
+  Construcción: ["Parque Fotovoltaico", "Potencia", "Infraestructura Municipal", "Pavimentación de Vialidades"]
 };
 
-const projectFilters = [
-  { label: "Todo", value: "Todos" },
-  { label: "Construcción", value: "Construcción" },
-  { label: "Acabados", value: "Acabados" },
-  { label: "Remodelación", value: "Remodelación" },
-  { label: "Plantas industriales", value: "Plantas industriales" },
-  { label: "Cobertura nacional", value: "Cobertura Nacional" }
-];
-
 const services = [
-  ["Construcción", "Obra civil e infraestructura, con control técnico en cada etapa.", getAsset("Elevadora-5.jpeg")],
-  ["Acabados", "Soluciones de acabados arquitectónicos para espacios comerciales, corporativos y residenciales.", getAsset("SonoraGrill.jfif")],
-  ["Remodelaciones y mantenimientos", "Renovación de espacios y mantenimiento de cubiertas, HVAC, drenaje y sistemas eléctricos.", getAsset("museo-cdmx.jpg")],
-  ["Plantas industriales", "Construcción y adecuación de instalaciones para operaciones y procesos industriales.", getAsset("navesIndustriales-1.jpeg")]
+  ["Construcción", "Obra civil e infraestructura, con control técnico en cada etapa.", getAsset("navesIndustriales-1.jpeg"), "Construcción"],
+  ["Acabados", "Soluciones de acabados arquitectónicos para espacios comerciales, corporativos y residenciales.", getAsset("arena.jfif"), "Acabados"],
+  ["Remodelaciones y mantenimiento", "Renovación de espacios y mantenimiento de cubiertas, HVAC, drenaje y sistemas eléctricos.", getAsset("museo-cdmx.jpg"), "Remodelación"],
+  ["Plantas industriales", "Construcción y adecuación de instalaciones para operaciones y procesos industriales.", getAsset("navesIndustriales.jpeg"), "Plantas industriales"]
 ];
 
-function Navbar() {
+function Navbar({ onOpenProjects }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
 
@@ -163,7 +155,11 @@ function Navbar() {
       <nav className={`nav-links ${menuOpen ? "open" : ""}`} aria-label="Navegación principal">
         <a href="#nosotros" onClick={() => setMenuOpen(false)}>Nosotros</a>
         <a href="#servicios" onClick={() => setMenuOpen(false)}>Servicios</a>
-        <a href="#proyectos" onClick={() => setMenuOpen(false)}>Proyectos</a>
+        <a href="#proyectos" onClick={event => {
+          event.preventDefault();
+          setMenuOpen(false);
+          onOpenProjects();
+        }}>Proyectos</a>
         <a href="#contacto" onClick={() => setMenuOpen(false)}>Contacto</a>
       </nav>
       <a className="nav-cta" href="#contacto">Cotizar proyecto <span>↗</span></a>
@@ -174,23 +170,40 @@ function Navbar() {
   );
 }
 
-function Hero() {
+function Hero({ onOpenProjects }) {
   const [heroIndex, setHeroIndex] = useState(0);
+  const [flipping, setFlipping] = useState(null);
   const slide = heroSlides[heroIndex];
 
   useEffect(() => {
-    const timer = window.setInterval(() => setHeroIndex(value => (value + 1) % heroSlides.length), 7000);
+    const timer = window.setInterval(() => {
+      setFlipping({ from: heroIndex, to: (heroIndex + 1) % heroSlides.length });
+    }, 7000);
     return () => window.clearInterval(timer);
-  }, []);
+  }, [heroIndex]);
 
   return (
     <section className="hero" aria-label="NETCARP proyectos destacados">
       <div className="hero-media" style={{ backgroundImage: `url("${slide.image}")` }} />
+      {flipping && (
+        <div
+          className="hero-curtain"
+          aria-hidden="true"
+          style={{ backgroundImage: `url("${heroSlides[flipping.to].image}")` }}
+          onAnimationEnd={() => {
+            setHeroIndex(flipping.to);
+            setFlipping(null);
+          }}
+        />
+      )}
       <div className="hero-overlay" />
       <div className="hero-content">
         <h1>{slide.title}</h1>
         <p>{slide.text}</p>
-        <a className="primary-button" href="#proyectos">Ver portafolio <span>↗</span></a>
+        <a className="primary-button" href="#proyectos" onClick={event => {
+          event.preventDefault();
+          onOpenProjects();
+        }}>Ver portafolio <span>↗</span></a>
       </div>
     </section>
   );
@@ -228,13 +241,25 @@ function About() {
   );
 }
 
-function Services() {
+function Services({ onSelectDivision }) {
   return (
     <section className="services section" id="servicios">
-      <div className="services-head"><h2>Ingresar a cada partida</h2></div>
+      <div className="services-head"><h2>Trayectoria en México</h2></div>
       <div className="services-grid">
-        {services.map(([title, description, image]) => (
-          <article key={title}>
+        {services.map(([title, description, image, division]) => (
+          <article
+            key={title}
+            tabIndex={0}
+            role="button"
+            aria-label={`Ver proyectos de ${title}`}
+            onClick={() => onSelectDivision(division)}
+            onKeyDown={event => {
+              if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                onSelectDivision(division);
+              }
+            }}
+          >
             <img className="service-photo" src={image} alt="" loading="lazy" />
             <div className="service-content">
               <h3>{title}</h3>
@@ -317,7 +342,7 @@ const coverageStates = {
     { title: "Obras UNAM / MUAC y edificación residencial", detail: "Colonia Del Valle" }
   ],
   "Estado de México": [
-    { title: "FEMSA Pilares — Toluca", detail: "Construcción · Naves industriales / Obra civil", project: "Naves Industriales Toluca" },
+    { title: "FEMSA Pilares — Toluca", detail: "Plantas industriales · Obra civil", project: "Naves Industriales Toluca" },
     { title: "Capilla Universidad Anáhuac — Interlomas", detail: "Acabados · Educación", project: "Capilla Universidad Anáhuac Interlomas" },
     { title: "Infraestructura municipal y cubiertas Arcotecho", detail: "Preparatorias Oficiales 92 y 96 · CBTA 35 · Primaria Jesús Reyes Heroles", project: "Infraestructura Municipal y Educativa" },
     { title: "Pavimentación de vialidades", detail: "Calle Norte 11 · Calle Norte 20 y otras vías", project: "Rehabilitación de Vialidades" }
@@ -337,6 +362,47 @@ const coverageStates = {
   "Aguascalientes": [
     { title: "Parque Fotovoltaico Los Cuervos", detail: "Construcción · Energía e infraestructura", project: "Parque Fotovoltaico Los Cuervos" },
     { title: "Subestación de potencia y subestación elevadora", detail: "Infraestructura eléctrica", project: "Parque Fotovoltaico Los Cuervos" }
+  ],
+  "Baja California Sur": [
+    { title: "Fiesta Americana Los Cabos", detail: "Proyecto registrado" }
+  ],
+  "Sonora": [
+    { title: "Sonora Grill Hermosillo", detail: "Proyecto registrado" }
+  ],
+  "Sinaloa": [
+    { title: "Fiesta Americana Los Mochis", detail: "Proyecto registrado" }
+  ],
+  "Nayarit": [
+    { title: "Hotel W Punta Mita", detail: "Proyecto registrado" }
+  ],
+  "Guanajuato": [
+    { title: "Banco Famsa", detail: "Proyecto registrado" }
+  ],
+  "Querétaro": [
+    { title: "AC Hotel by Marriott Querétaro Antea", detail: "Proyecto registrado" }
+  ],
+  "Guerrero": [
+    { title: "Departamentos Mayan Suites", detail: "Proyecto registrado" }
+  ],
+  "Puebla": [
+    { title: "Colegio Montessori Las Cumbres", detail: "Proyecto registrado" }
+  ],
+  "Oaxaca": [
+    { title: "Camino Real Huatulco", detail: "Proyecto registrado" }
+  ],
+  "Veracruz": [
+    { title: "Fiesta Americana Boca del Rio", detail: "Proyecto registrado" }
+  ],
+  "Chiapas": [
+    { title: "Casino Bingo Tuxtla", detail: "Proyecto registrado" },
+    { title: "Sucursal Bancomer", detail: "Proyecto registrado" }
+  ],
+  "Tabasco": [
+    { title: "Casino Bingo", detail: "Proyecto registrado" }
+  ],
+  "Morelos": [
+    { title: "Residencial Burgos", detail: "Proyecto registrado" },
+    { title: "Sucursal Dominos", detail: "Proyecto registrado" }
   ]
 };
 
@@ -351,40 +417,84 @@ const unworkedStates = [
   { name: "Campeche", mapName: "Campeche" }
 ];
 
-const mexicoStates = [
-  { id: "Baja California", name: "Baja California", points: "38,48 118,34 125,85 93,104 51,91" },
-  { id: "Baja California Sur", name: "Baja California Sur", points: "112,145 142,130 154,190 137,246 116,226 105,180" },
-  { id: "Sonora", name: "Sonora", points: "120,82 200,74 219,132 184,176 142,130 125,85" },
-  { id: "Chihuahua", name: "Chihuahua", points: "200,74 294,91 286,170 219,132" },
-  { id: "Coahuila", name: "Coahuila", points: "294,91 370,112 366,176 286,170" },
-  { id: "Sinaloa", name: "Sinaloa", points: "184,176 219,132 286,170 257,218 204,210" },
-  { id: "Durango", name: "Durango", points: "219,132 286,170 257,218 204,210" },
-  { id: "Nuevo León", name: "Nuevo León", points: "366,176 408,178 416,218 366,226 338,198" },
-  { id: "Tamaulipas", name: "Tamaulipas", points: "408,178 452,184 464,244 416,218" },
-  { id: "Zacatecas", name: "Zacatecas", points: "257,218 286,170 338,198 332,252 278,254" },
-  { id: "Aguascalientes", name: "Aguascalientes", points: "278,254 332,252 326,278 286,282" },
-  { id: "Nayarit", name: "Nayarit", points: "204,210 257,218 278,254 248,286 208,272" },
-  { id: "San Luis Potosí", name: "San Luis Potosí", points: "332,252 366,226 416,218 398,278 326,278" },
-  { id: "Jalisco", name: "Jalisco", points: "248,286 278,254 326,278 316,332 264,326" },
-  { id: "Guanajuato", name: "Guanajuato", points: "326,278 398,278 380,322 316,332" },
-  { id: "Querétaro", name: "Querétaro", points: "398,278 416,218 438,270 420,310 380,322" },
-  { id: "Hidalgo", name: "Hidalgo", points: "420,310 438,270 464,244 476,302 432,326" },
-  { id: "Estado de México", name: "Estado de México", points: "380,322 420,310 432,326 408,348 372,342" },
-  { id: "Ciudad de México", name: "Ciudad de México", points: "408,348 432,326 444,342 426,356" },
-  { id: "Tlaxcala", name: "Tlaxcala", points: "432,326 476,302 488,326 444,342" },
-  { id: "Puebla", name: "Puebla", points: "444,342 488,326 518,348 468,378 426,356" },
-  { id: "Morelos", name: "Morelos", points: "408,348 426,356 468,378 438,390 394,374" },
-  { id: "Veracruz", name: "Veracruz", points: "476,302 464,244 510,266 518,348 488,326" },
-  { id: "Colima", name: "Colima", points: "264,326 316,332 300,352 272,350" },
-  { id: "Michoacán", name: "Michoacán", points: "300,352 316,332 380,322 372,342 394,374 350,394 300,378" },
-  { id: "Guerrero", name: "Guerrero", points: "394,374 438,390 468,378 474,420 400,420 350,394" },
-  { id: "Oaxaca", name: "Oaxaca", points: "468,378 518,348 548,382 528,420 474,420" },
-  { id: "Chiapas", name: "Chiapas", points: "528,420 548,382 578,398 566,452 508,452" },
-  { id: "Tabasco", name: "Tabasco", points: "518,348 548,382 528,420 508,452 488,408" },
-  { id: "Campeche", name: "Campeche", points: "548,382 578,398 566,452 608,420 602,376" },
-  { id: "Yucatán", name: "Yucatán", points: "602,376 608,420 628,380 620,314 576,308" },
-  { id: "Quintana Roo", name: "Quintana Roo", points: "628,380 608,420 602,376 620,314" }
-];
+function getSvgPathCentroid(path) {
+  const tokens = path.match(/[a-zA-Z]|[-+]?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?/gi) || [];
+  const rings = [];
+  let command = null;
+  let x = 0;
+  let y = 0;
+  let startX = 0;
+  let startY = 0;
+  let ring = [];
+
+  for (let index = 0; index < tokens.length;) {
+    if (/^[a-zA-Z]$/.test(tokens[index])) {
+      command = tokens[index++];
+      if (command.toLowerCase() === "z") {
+        if (ring.length > 2) rings.push(ring);
+        ring = [];
+        x = startX;
+        y = startY;
+        command = null;
+      }
+      continue;
+    }
+
+    const nextX = Number(tokens[index++]);
+    const nextY = Number(tokens[index++]);
+    if (!command || !Number.isFinite(nextX) || !Number.isFinite(nextY)) continue;
+
+    if (command.toLowerCase() === "m") {
+      x = command === "m" ? x + nextX : nextX;
+      y = command === "m" ? y + nextY : nextY;
+      if (ring.length > 2) rings.push(ring);
+      startX = x;
+      startY = y;
+      ring = [{ x, y }];
+      command = command === "m" ? "l" : "L";
+    } else if (command.toLowerCase() === "l") {
+      x = command === "l" ? x + nextX : nextX;
+      y = command === "l" ? y + nextY : nextY;
+      ring.push({ x, y });
+    }
+  }
+
+  if (ring.length > 2) rings.push(ring);
+
+  let totalArea = 0;
+  let weightedX = 0;
+  let weightedY = 0;
+  rings.forEach(points => {
+    let twiceArea = 0;
+    let centroidX = 0;
+    let centroidY = 0;
+    points.forEach((point, index) => {
+      const next = points[(index + 1) % points.length];
+      const cross = point.x * next.y - next.x * point.y;
+      twiceArea += cross;
+      centroidX += (point.x + next.x) * cross;
+      centroidY += (point.y + next.y) * cross;
+    });
+    const area = twiceArea / 2;
+    if (Math.abs(area) < 0.001) return;
+    weightedX += (centroidX / (3 * twiceArea)) * area;
+    weightedY += (centroidY / (3 * twiceArea)) * area;
+    totalArea += area;
+  });
+
+  if (Math.abs(totalArea) < 0.001) return { x: 0, y: 0 };
+  return { x: weightedX / totalArea, y: weightedY / totalArea };
+}
+
+const stateNameAliases = {
+  "Mexico City": "Ciudad de México",
+  "México": "Estado de México"
+};
+const mexicoStates = mexicoMap.locations.map(state => ({
+  ...state,
+  name: stateNameAliases[state.name] || state.name,
+  marker: getSvgPathCentroid(state.path)
+}));
 
 function NationalCoverageMap({ selectedState, onSelectState, onOpenProject }) {
   const activeStateNames = Object.keys(coverageStates);
@@ -395,59 +505,65 @@ function NationalCoverageMap({ selectedState, onSelectState, onOpenProject }) {
   return (
     <div className="coverage-layout" key="coverage-map">
       <div className="coverage-map-wrap">
-        <svg className="mexico-map" viewBox="0 0 660 500" role="img" aria-label="Mapa de cobertura de NETCARP en México">
+        <svg className="mexico-map" viewBox={mexicoMap.viewBox} role="img" aria-label="Mapa de cobertura de NETCARP en México">
           {mexicoStates.map(state => {
             const active = activeStateNames.includes(state.name);
             const unworked = unworkedStates.find(item => item.mapName === state.name);
+            const canSelect = active && !unworked;
             const selected = selectedState === state.name ||
               (unworked && selectedState === unworked.name);
             return (
-              <polygon
+              <path
                 key={state.id}
-                points={state.points}
-                className={`mexico-state ${unworked ? "unworked" : "black"} ${selected ? "selected" : ""}`}
-                onClick={!unworked ? () => onSelectState(state.name) : undefined}
-                role={!unworked ? "button" : undefined}
-                tabIndex={!unworked ? 0 : undefined}
-                onKeyDown={!unworked ? event => {
+                d={state.path}
+                className={`mexico-state ${unworked ? "unworked" : active ? "has-project" : "black"} ${selected ? "selected" : ""}`}
+                onClick={canSelect ? () => onSelectState(state.name) : undefined}
+                role={canSelect ? "button" : undefined}
+                tabIndex={canSelect ? 0 : undefined}
+                onKeyDown={canSelect ? event => {
                   if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
                     onSelectState(state.name);
                   }
                 } : undefined}
+                aria-label={`${unworked ? unworked.name : state.name}${active ? ", presencia NETCARP" : unworked ? ", sin registros de trabajo" : ""}`}
+                aria-pressed={canSelect ? selected : undefined}
               >
-                <title>{unworked ? unworked.name : state.name}{active ? " — Presencia NETCARP" : unworked ? " — Sin registros de trabajo" : " — Próximamente"}</title>
-              </polygon>
+                <title>{unworked ? unworked.name : state.name}{active ? " — Presencia NETCARP" : unworked ? " — Sin registros de trabajo" : ""}</title>
+              </path>
             );
           })}
-          {mexicoStates.filter(state => !unworkedStates.some(item => item.mapName === state.name)).map(state => {
-            const coordinates = state.points.split(" ").map(point => {
-              const [x, y] = point.split(",").map(Number);
-              return { x, y };
-            });
-            const x = coordinates.reduce((sum, point) => sum + point.x, 0) / coordinates.length;
-            const y = coordinates.reduce((sum, point) => sum + point.y, 0) / coordinates.length;
-            return (
-              <g key={state.name} className="state-marker" transform={`translate(${x} ${y})`} onClick={() => onSelectState(state.name)}>
+          {mexicoStates
+            .filter(state => activeStateNames.includes(state.name))
+            .map(state => (
+              <g
+                key={state.name}
+                className="state-marker"
+                transform={`translate(${state.marker.x} ${state.marker.y})`}
+                onClick={() => onSelectState(state.name)}
+                onKeyDown={event => {
+                  if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+                    onSelectState(state.name);
+                  }
+                }}
+                role="button"
+                tabIndex={0}
+                aria-label={`Ver cobertura en ${state.name}`}
+                aria-pressed={selectedState === state.name}
+              >
+                <title>Ver cobertura en {state.name}</title>
                 <circle r="5" />
                 <circle r="10" className="marker-ring" />
               </g>
-            );
-          })}
+            ))}
         </svg>
+
       </div>
       <aside className="coverage-panel" aria-live="polite">
         {!activeState ? (
           <>
-            
-            <h3>Presencia activa<br />desde 2002.</h3>
-            <p>NETCARP desarrolla proyectos de diseño, acabados, construcción e infraestructura en distintas entidades de la República Mexicana.</p>
-            <div className="active-states">
-              {activeStateNames.map(name => (
-                <button type="button" key={name} onClick={() => onSelectState(name)}>
-                  <span>{String(activeStateNames.indexOf(name) + 1).padStart(2, "0")}</span>{name}
-                </button>
-              ))}
-            </div>
+            <h3 className="coverage-stat">Presencia activa en <strong>más de 19 estados</strong></h3>
           </>
         ) : selectedUnworkedState ? (
           <>
@@ -460,7 +576,6 @@ function NationalCoverageMap({ selectedState, onSelectState, onOpenProject }) {
           <>
             <span className="coverage-kicker">Cobertura / Estado activo</span>
             <h3>{selectedState}</h3>
-            <p>{activeState.length} líneas de obra registradas.</p>
             <div className="coverage-project-list">
               {activeState.map(item => (
                 <button
@@ -483,9 +598,7 @@ function NationalCoverageMap({ selectedState, onSelectState, onOpenProject }) {
   );
 }
 
-function Projects() {
-  const [division, setDivision] = useState("Todos");
-  const [subcategory, setSubcategory] = useState("Todos");
+function Projects({ division, subcategory, onSubcategoryChange, isServiceModalOpen, onCloseServiceModal }) {
   const [selectedProject, setSelectedProject] = useState(null);
   const [expandedImage, setExpandedImage] = useState(null);
   const [selectedState, setSelectedState] = useState(null);
@@ -499,76 +612,104 @@ function Projects() {
     return () => document.removeEventListener("keydown", handleKey);
   }, [expandedImage]);
 
+  useEffect(() => {
+    if (!isServiceModalOpen) return undefined;
+
+    const previousBodyOverflow = document.body.style.overflow;
+    const previousHtmlOverflow = document.documentElement.style.overflow;
+    const handleKey = event => {
+      if (event.key === "Escape" && !document.querySelector(".modal.open") && !document.querySelector(".lightbox")) {
+        onCloseServiceModal();
+      }
+    };
+
+    document.body.style.overflow = "hidden";
+    document.documentElement.style.overflow = "hidden";
+    document.addEventListener("keydown", handleKey);
+    return () => {
+      document.body.style.overflow = previousBodyOverflow;
+      document.documentElement.style.overflow = previousHtmlOverflow;
+      document.removeEventListener("keydown", handleKey);
+    };
+  }, [isServiceModalOpen, onCloseServiceModal]);
+
   const filteredProjects = projects.filter(project => {
     const matchesDivision = division === "Todos" || project.division === division || project.extraFilters?.includes(division);
     const matchesSubcategory = subcategory === "Todos" || project.subcategory === subcategory;
     return matchesDivision && matchesSubcategory;
   });
 
-  const selectDivision = value => {
-    setDivision(value);
-    setSubcategory("Todos");
+  const openCoverageProject = projectTitle => {
+    const project = projects.find(item =>
+      item.title === projectTitle ||
+      projectTitle.includes(item.title) ||
+      item.title.includes(projectTitle)
+    );
+    if (project) setSelectedProject(project);
   };
 
-  const isMap = division === "Cobertura Nacional";
-
-  return (
+  const projectContent = (
     <section className="projects section" id="proyectos">
       <div className="projects-head">
-        <div><h2>Trayectoria en México</h2></div>
-      </div>
-      <div className="filter-level-one" role="group" aria-label="División principal">
-        {projectFilters.map(({label, value}) => (
-          <button
-            key={value}
-            className={division === value ? "active" : ""}
-            onClick={() => selectDivision(value)}
-          >
-            {label}
-          </button>
-        ))}
+        <div><h2 id="projects-dialog-heading">{division !== "Todos" ? `Proyectos de ${division}` : "Proyectos"}</h2></div>
       </div>
       <div className="filter-level-two" aria-label="Subcategorías">
-        {!isMap && division !== "Todos" && subcategories[division]?.map(value => (
-          <button key={value} className={subcategory === value ? "active" : ""} onClick={() => setSubcategory(value)}>{value}</button>
+        {subcategories[division]?.length > 0 && (
+          <>
+            <button className={subcategory === "Todos" ? "active" : ""} onClick={() => onSubcategoryChange("Todos")}>Todos</button>
+            {subcategories[division].map(value => (
+              <button key={value} className={subcategory === value ? "active" : ""} onClick={() => onSubcategoryChange(value)}>{value}</button>
+            ))}
+          </>
+        )}
+      </div>
+      <div className={`project-grid ${["Construcción", "Remodelación", "Plantas industriales"].includes(division) ? "project-grid-two-column" : ""}`} key={`${division}-${subcategory}`}>
+        {filteredProjects.map((project, index) => (
+          <article
+            className="project-card"
+            key={project.title}
+            tabIndex="0"
+            role="button"
+            aria-label={`Abrir caso de estudio ${project.title}`}
+            onClick={() => setSelectedProject(project)}
+            onKeyDown={event => {
+              if (event.key === "Enter" || event.key === " ") setSelectedProject(project);
+            }}
+          >
+            <div className="project-image">
+              <SmartImage src={project.main} alt={project.title} loading={index < 3 ? "eager" : "lazy"} />
+            </div>
+            <div className="project-meta">
+              <h3>{project.title}</h3>
+              <span>{project.location}</span>
+            </div>
+          </article>
         ))}
       </div>
-      {isMap ? (
+    </section>
+  );
+
+  return (
+    <>
+      <section className="coverage-section section" id="cobertura">
+        <div className="coverage-head"><h2>Cobertura Nacional</h2></div>
         <NationalCoverageMap
           selectedState={selectedState}
           onSelectState={setSelectedState}
-          onOpenProject={projectTitle => {
-            const project = projects.find(item =>
-              item.title === projectTitle ||
-              projectTitle.includes(item.title) ||
-              item.title.includes(projectTitle)
-            );
-            if (project) setSelectedProject(project);
-          }}
+          onOpenProject={openCoverageProject}
         />
-      ) : (
-        <div className="project-grid" key={`${division}-${subcategory}`}>
-          {filteredProjects.map((project, index) => (
-            <article
-              className="project-card"
-              key={project.title}
-              tabIndex="0"
-              role="button"
-              aria-label={`Abrir caso de estudio ${project.title}`}
-              onClick={() => setSelectedProject(project)}
-              onKeyDown={event => {
-                if (event.key === "Enter" || event.key === " ") setSelectedProject(project);
-              }}
-            >
-              <div className="project-image">
-                <SmartImage src={project.main} alt={project.title} loading={index < 3 ? "eager" : "lazy"} />
-              </div>
-              <div className="project-meta">
-                <h3>{project.title}</h3>
-                <span>{project.location}</span>
-              </div>
-            </article>
-          ))}
+      </section>
+      {isServiceModalOpen && (
+        <div
+          className="projects-modal-backdrop"
+          onMouseDown={event => {
+            if (event.target === event.currentTarget) onCloseServiceModal();
+          }}
+        >
+          <div className="projects-modal-window" role="dialog" aria-modal="true" aria-labelledby="projects-dialog-heading">
+            <button className="projects-modal-close" type="button" aria-label="Cerrar proyectos" autoFocus onClick={onCloseServiceModal}>×</button>
+            {projectContent}
+          </div>
         </div>
       )}
       <ProjectDrawer
@@ -590,7 +731,7 @@ function Projects() {
           <SmartImage className="smart-image-lightbox" src={expandedImage.src} alt={expandedImage.alt} loading="eager" />
         </div>
       )}
-    </section>
+    </>
   );
 }
 
@@ -922,15 +1063,37 @@ function FloatingContact() {
 }
 
 export default function App() {
+  const [division, setDivision] = useState("Todos");
+  const [subcategory, setSubcategory] = useState("Todos");
+  const [isServiceModalOpen, setIsServiceModalOpen] = useState(false);
+
+  const selectService = value => {
+    setDivision(value);
+    setSubcategory("Todos");
+    setIsServiceModalOpen(true);
+  };
+
+  const openAllProjects = () => {
+    setDivision("Todos");
+    setSubcategory("Todos");
+    setIsServiceModalOpen(true);
+  };
+
   return (
     <>
       <BrandPreloader />
-      <Navbar />
+      <Navbar onOpenProjects={openAllProjects} />
       <main>
-        <Hero />
+        <Hero onOpenProjects={openAllProjects} />
         <About />
-        <Services />
-        <Projects />
+        <Services onSelectDivision={selectService} />
+        <Projects
+          division={division}
+          subcategory={subcategory}
+          onSubcategoryChange={setSubcategory}
+          isServiceModalOpen={isServiceModalOpen}
+          onCloseServiceModal={() => setIsServiceModalOpen(false)}
+        />
         <CommercialRelations />
         <Contact />
       </main>

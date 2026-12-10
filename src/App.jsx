@@ -149,7 +149,7 @@ function Navbar({ onOpenProjects }) {
 
   return (
     <header className={`navbar ${isScrolled ? "scrolled" : ""}`} id="top">
-      <a className="brand" href="#top" aria-label="NETCARP inicio">
+      <a className="brand" href="#" aria-label="NETCARP inicio">
         <img src={getAsset("Netcarp-logo.png")} alt="NETCARP" />
       </a>
       <nav className={`nav-links ${menuOpen ? "open" : ""}`} aria-label="Navegación principal">
@@ -261,6 +261,11 @@ function Services({ onSelectDivision }) {
             }}
           >
             <img className="service-photo" src={image} alt="" loading="lazy" />
+            <span className="service-open-indicator" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none">
+                <path d="M7 17 17 7M8 7h9v9" />
+              </svg>
+            </span>
             <div className="service-content">
               <h3>{title}</h3>
               <p>{description}</p>
@@ -572,7 +577,7 @@ function NationalCoverageMap({ selectedState, onSelectState, onOpenProject }) {
       <aside className="coverage-panel" aria-live="polite">
         {!activeState ? (
           <>
-            <h3 className="coverage-stat">Presencia activa en <strong>más de 19 estados</strong></h3>
+            <h3 className="coverage-stat">Presencia activa en <strong>más de 20 estados</strong></h3>
           </>
         ) : selectedUnworkedState ? (
           <>
@@ -944,7 +949,7 @@ function Footer() {
         <a href="#" aria-label="Facebook">Facebook</a>
         <a href="#" aria-label="Instagram">Instagram</a>
       </div>
-      <a className="back-top" href="#top">Volver arriba ↑</a>
+      <a className="back-top" href="#">Volver arriba ↑</a>
       <p className="copyright">© 2026. Todos los derechos reservados.</p>
     </footer>
   );

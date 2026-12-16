@@ -903,9 +903,10 @@ function Contact() {
             <label>Tipo de proyecto
               <select name="type" required>
                 <option value="">Seleccionar</option>
-                <option>Acabados</option>
                 <option>Construcción</option>
-                <option>Mantenimiento</option>
+                <option>Acabados</option>
+                <option>Remodelación</option>
+                <option>Plantas industriales</option>
               </select>
             </label>
             <label className="full">Descripción<textarea name="description" rows="4" required /></label>
@@ -1026,9 +1027,10 @@ function FloatingContact() {
               Tipo de proyecto
               <select name="type" required>
                 <option value="">Seleccionar</option>
-                <option>Acabados</option>
                 <option>Construcción</option>
-                <option>Mantenimiento</option>
+                <option>Acabados</option>
+                <option>Remodelación</option>
+                <option>Plantas industriales</option>
               </select>
             </label>
             <label>
